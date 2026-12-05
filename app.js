@@ -15,20 +15,10 @@ const { sendResponse } = require('./utils/response');
 const app = express();
 app.set('trust proxy', 1);
 
-function normalizeOrigin(url) {
-  return String(url || '').trim().replace(/\/+$/, '');
-}
-
 app.use(helmet());
 app.use(
   cors({
-    origin(origin, callback) {
-      const allowedOrigin = normalizeOrigin(env.frontendUrl);
-      if (!origin || normalizeOrigin(origin) === allowedOrigin) {
-        return callback(null, true);
-      }
-      return callback(new Error('Not allowed by CORS'));
-    },
+    origin: true,
     credentials: true,
   })
 );

@@ -299,11 +299,15 @@ describe('Module 1: Authentication & User Management', () => {
     assert.equal(newLogin.status, 200);
   });
 
-  it('blocks disallowed CORS origins and rate-limits excessive login attempts', async () => {
+  it('allows CORS origins and rate-limits excessive login attempts', async () => {
     const corsRes = await request(app)
       .get('/api/health')
-      .set('Origin', 'https://evil.example.com');
-    assert.equal(corsRes.status, 403);
+      .set('Origin', 'https://lms-client-kohl-gamma.vercel.app');
+    assert.equal(corsRes.status, 200);
+    assert.equal(
+      corsRes.headers['access-control-allow-origin'],
+      'https://lms-client-kohl-gamma.vercel.app'
+    );
 
     // Reset counter so this test deterministically verifies max (5) attempts -> 429 on 6th
     await resetLoginRateLimiter();
@@ -320,26 +324,15 @@ describe('Module 1: Authentication & User Management', () => {
     assert.equal(limitedRes.body.success, false);
   });
 
-  it('exposes public GET /api/health and handles FRONTEND_URL trailing slash in CORS', async () => {
+  it('exposes public GET /api/health and allows any frontend origin in CORS', async () => {
     const healthRes = await request(app).get('/api/health');
     assert.equal(healthRes.status, 200);
     assert.deepEqual(healthRes.body, { success: true, message: 'ok' });
 
-    const originalFrontendUrl = env.frontendUrl;
-    env.frontendUrl = 'https://lms.example.com/';
-    try {
-      const allowedRes = await request(app)
-        .get('/api/health')
-        .set('Origin', 'https://lms.example.com');
-      assert.equal(allowedRes.status, 200);
-      assert.equal(allowedRes.headers['access-control-allow-origin'], 'https://lms.example.com');
-
-      const blockedRes = await request(app)
-        .get('/api/health')
-        .set('Origin', 'https://other.example.com');
-      assert.equal(blockedRes.status, 403);
-    } finally {
-      env.frontendUrl = originalFrontendUrl;
-    }
+    const allowedRes = await request(app)
+      .get('/api/health')
+      .set('Origin', 'https://lms.example.com');
+    assert.equal(allowedRes.status, 200);
+    assert.equal(allowedRes.headers['access-control-allow-origin'], 'https://lms.example.com');
   });
 });
