@@ -71,6 +71,72 @@ function resetExportRateLimiter() {
   return exportRateLimitStore.resetAll();
 }
 
+const publicInvalidKeyStore = new MemoryStore();
+const publicKeyMinuteStore = new MemoryStore();
+const publicKeyHourStore = new MemoryStore();
+const publicBrowserIpStore = new MemoryStore();
+
+const publicGeneric429Handler = (_req, res) => {
+  return sendResponse(
+    res,
+    429,
+    false,
+    'Too many requests. Please try again later.',
+    null
+  );
+};
+
+// (a) Invalid/missing X-Site-Key attempts: per IP (20/hour)
+const publicInvalidKeyRateLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: Number(process.env.PUBLIC_INVALID_KEY_MAX_HOUR) || 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  store: publicInvalidKeyStore,
+  handler: publicGeneric429Handler,
+});
+
+// (b) Valid site key limits: keyed by site key digest (NOT IP)
+const publicKeyMinuteRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: Number(process.env.PUBLIC_KEY_MAX_MINUTE) || 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  store: publicKeyMinuteStore,
+  keyGenerator: (req) => req.publicSiteKeyDigest || 'unknown-key',
+  handler: publicGeneric429Handler,
+});
+
+const publicKeyHourRateLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: Number(process.env.PUBLIC_KEY_MAX_HOUR) || 1000,
+  standardHeaders: true,
+  legacyHeaders: false,
+  store: publicKeyHourStore,
+  keyGenerator: (req) => req.publicSiteKeyDigest || 'unknown-key',
+  handler: publicGeneric429Handler,
+});
+
+// Browser (Origin header present) generous per-IP limit (30/minute)
+const publicBrowserIpRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: Number(process.env.PUBLIC_BROWSER_IP_MAX_MINUTE) || 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  store: publicBrowserIpStore,
+  skip: (req) => !req.get('origin'),
+  handler: publicGeneric429Handler,
+});
+
+async function resetPublicLeadRateLimiters() {
+  await Promise.all([
+    publicInvalidKeyStore.resetAll(),
+    publicKeyMinuteStore.resetAll(),
+    publicKeyHourStore.resetAll(),
+    publicBrowserIpStore.resetAll(),
+  ]);
+}
+
 module.exports = {
   loginRateLimiter,
   resetLoginRateLimiter,
@@ -78,4 +144,9 @@ module.exports = {
   resetImportRateLimiter,
   exportRateLimiter,
   resetExportRateLimiter,
+  publicInvalidKeyRateLimiter,
+  publicKeyMinuteRateLimiter,
+  publicKeyHourRateLimiter,
+  publicBrowserIpRateLimiter,
+  resetPublicLeadRateLimiters,
 };

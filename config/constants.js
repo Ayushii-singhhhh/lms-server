@@ -28,6 +28,7 @@ const CREATED_VIA_LIST = Object.freeze(Object.values(CREATED_VIA));
 const ACTIVITY_TYPES = Object.freeze({
   NOTE: 'note',
   LEAD_CREATED: 'lead_created',
+  LEAD_RESUBMITTED: 'lead_resubmitted',
   LEAD_UPDATED: 'lead_updated',
   STAGE_CHANGED: 'stage_changed',
   ASSIGNED: 'assigned',

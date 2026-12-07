@@ -9,6 +9,7 @@ const leadStageRoutes = require('./routes/leadStageRoutes');
 const leadRoutes = require('./routes/leadRoutes');
 const followUpRoutes = require('./routes/followUpRoutes');
 const reportRoutes = require('./routes/reportRoutes');
+const publicLeadRoutes = require('./routes/publicLeadRoutes');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 const { sendResponse } = require('./utils/response');
 
@@ -16,6 +17,9 @@ const app = express();
 app.set('trust proxy', 1);
 
 app.use(helmet());
+// Mount public lead routes BEFORE global CORS/JSON so route-scoped CORS & 10kb limit apply strictly
+app.use('/api/public', publicLeadRoutes);
+
 app.use(
   cors({
     origin: true,

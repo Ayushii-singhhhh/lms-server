@@ -12,7 +12,7 @@ const leadActivitySchema = new mongoose.Schema(
     actor: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
-      required: [true, 'Actor reference is required'],
+      default: null,
     },
     type: {
       type: String,

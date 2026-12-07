@@ -8,6 +8,7 @@
     "dev": "node --watch server.js",
     "seed": "node db/seed.js",
     "seed:master": "node db/seedMasterData.js",
+    "add:sources": "node db/addPublicSources.js",
     "backfill:assignment": "node db/backfillAssignment.js",
     "backfill:timeline": "node db/backfillTimeline.js",
     "test": "node --test --test-concurrency=1 tests/*.test.js"

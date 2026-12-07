@@ -75,15 +75,18 @@ const leadSchema = new mongoose.Schema(
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
-      required: [true, 'CreatedBy user is required'],
+      default: null,
     },
     utmSource: { type: String, trim: true, default: null },
     utmMedium: { type: String, trim: true, default: null },
     utmCampaign: { type: String, trim: true, default: null },
     utmContent: { type: String, trim: true, default: null },
+    gclid: { type: String, trim: true, default: null },
+    fbclid: { type: String, trim: true, default: null },
     referrer: { type: String, trim: true, default: null },
     landingPage: { type: String, trim: true, default: null },
     referredBy: { type: String, trim: true, default: null },
+    externalRef: { type: String, trim: true, default: undefined },
     createdVia: {
       type: String,
       enum: {
@@ -165,6 +168,7 @@ leadSchema.index({ isDeleted: 1, stage: 1, stageChangedAt: -1 });
 leadSchema.index({ isDeleted: 1, assignedTo: 1, createdAt: -1 });
 leadSchema.index({ isDeleted: 1, source: 1, createdAt: -1 });
 leadSchema.index({ importBatch: 1 });
+leadSchema.index({ externalRef: 1 }, { unique: true, sparse: true });
 
 const Lead = mongoose.model('Lead', leadSchema);
 
